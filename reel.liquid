@@ -1,0 +1,503 @@
+{{ 'section-image-carousel.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign global_heading_size = settings.enable_global_heading_font_size
+  assign global_body_size = settings.enable_global_body_font_size
+  assign global_color = settings.enable_global_color
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .section__reel_carousel {
+    padding: 5px 0;
+  }
+  
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  #heading-section-{{ section.id }}{
+    font-size: {% if global_heading_size %}var(--font-heading-size) !important{% else %}{{ section.settings.heading_size }}px !important{% endif %};
+    line-height: {% if global_heading_size %}calc(var(--font-heading-size) + 8px) !important{% else %}{{ section.settings.heading_size | plus: 8 }}px{% endif %};
+    color: {% if global_color %}rgb(var(--color-base-heading)){% else %}{{ section.settings.heading_color }}{% endif %};
+    --color-highlighted-color: {{ section.settings.bolded_heading_color }};
+  }
+
+  @media (max-width: 768px) {
+    #heading-section-{{ section.id }}{
+      font-size: {% if global_heading_size %}var(--font-heading-mob-size) !important{% else %}{{ section.settings.mobile_heading_size }}px !important{% endif %};
+      line-height: {% if global_heading_size %}calc(var(--font-heading-mob-size) + 6px) !important{% else %}{{ section.settings.mobile_heading_size | plus: 6 }}px{% endif %};
+    }
+  }
+
+  @media screen and (min-width: 768px) {
+    .slide-padding-container {
+      padding-left: {{ section.settings.desktop_spacing}}px;
+      padding-right: {{ section.settings.desktop_spacing}}px;
+    }
+  }
+  @media screen and (max-width: 768px) {
+    .slide-padding-container {
+      padding-left: {{ section.settings.mobile_spacing}}px;
+      padding-right: {{ section.settings.mobile_spacing}}px;
+    }
+  }
+
+  .carousel-image {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border-radius: {{ section.settings.border_radius }}px;
+  }
+{%- endstyle -%}
+
+<div class="section__reel_carousel color-{{ section.settings.color_scheme }}">
+  <div class="section-{{ section.id }}-padding">
+    {%- if section.settings.title != blank -%}
+      <div class="page-width">
+        <h2 id="heading-section-{{ section.id }}" class="title">
+          {{ section.settings.title }}
+        </h2>
+      </div>
+    {%- endif -%}
+    <div class="page-width">
+      <div style="position: relative;">
+        <div id="carousel-container-{{ section.id }}" class="fade-in-child">
+          {%- for block in section.blocks -%}
+            <div class="slide-padding-container">
+              <div
+                {{ block.shopify_attributes }}
+                id="video-container"
+                class="video-container"
+                style="position: relative;"
+              >
+                {% if block.settings.video_thumb %}
+                  {% assign poster = block.settings.video_thumb | image_url %}
+                  {{
+                    block.settings.video_src
+                    | video_tag: image_size: '1100x', poster: poster, loop: true, class: 'carousel-image', controls: false
+                  }}
+                {% else %}
+                  {{
+                    block.settings.video_src
+                    | video_tag: image_size: '1100x', loop: true, class: 'carousel-image', controls: false
+                  }}
+                {% endif %}
+                <button class="play-button-element full-size flex-center-center" onclick="toggleVideoPlayback(event)">
+                  <div class="play-icon-container flex-center-center color-{{ section.settings.color_scheme }}">
+                    {%- render 'icon-play' -%}
+                  </div>
+                </button>
+              </div>
+              {% if block.settings.description != blank %}
+                <div
+                  class="color-{{ block.settings.desc_color_scheme }} slide-text-container"
+                  style="text-align: {{ block.settings.desc_alignment }};"
+                >
+                  {{ block.settings.description }}
+                </div>
+              {% endif %}
+            </div>
+          {%- endfor -%}
+        </div>
+        {% if section.settings.show_arrow_buttons %}
+          <div>
+            <button class="slider-arrow slider-arrow-prev color-{{ section.settings.arrows_color_scheme }}">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path fill="currentColor" d="M8.12 14.71 12 10.83l3.88 3.88c.39.39 1.02.39 1.41 0s.39-1.02 0-1.41L12.7 8.71a.996.996 0 0 0-1.41 0L6.7 13.3c-.39.39-.39 1.02 0 1.41.39.38 1.03.39 1.42 0">
+                </path>
+              </svg>
+            </button>
+            <button class="slider-arrow slider-arrow-next color-{{ section.settings.arrows_color_scheme }}">
+              <svg class="svg-inline--fa fa-chevron-up " viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path fill="currentColor" d="M8.12 14.71 12 10.83l3.88 3.88c.39.39 1.02.39 1.41 0s.39-1.02 0-1.41L12.7 8.71a.996.996 0 0 0-1.41 0L6.7 13.3c-.39.39-.39 1.02 0 1.41.39.38 1.03.39 1.42 0">
+                </path>
+              </svg>
+            </button>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initSlick() {
+    $("#carousel-container-{{ section.id }}").slick({
+      responsive: [
+        {
+          breakpoint: 767,
+          settings: { slidesToShow: {{ section.settings.slides_to_show_mobile }} }
+        }
+      ],
+      {% if section.settings.show_arrow_buttons %}
+        prevArrow: '#shopify-section-{{ section.id }} .slider-arrow-prev',
+        nextArrow: '#shopify-section-{{ section.id }} .slider-arrow-next',
+      {% endif %}
+
+      dots: {{ section.settings.show_dots }},
+      autoplay: {{ section.settings.autoscroll_slides }},
+      autoplaySpeed: {{ section.settings.autoscroll_speed | times: 1000 }},
+      arrows: {{ section.settings.show_arrow_buttons }},
+      infinite: {{ section.settings.infinite_looping }},
+      slidesToShow: {{ section.settings.slides_to_show_desktop }},
+    })
+  }
+
+  document.addEventListener('DOMContentLoaded', initSlick);
+
+  if (Shopify.designMode) {
+    const sectionId = "{{ section.id }}";
+  
+    document.addEventListener('shopify:section:unload', (event) => {
+      if (event.detail.sectionId === sectionId) {
+        initSlick();
+      }
+    });
+  
+    document.addEventListener('shopify:section:load', (event) => {
+      if (event.detail.sectionId === sectionId) {
+        initSlick();
+      }
+    });
+  }
+
+  function toggleVideoPlayback(event) {
+    if (!event || !event.target) return;
+
+    const container = event.target.closest('.video-container');
+    if (!container) return;
+
+    const buttonWrapper = container.querySelector('.play-icon-container');
+    if (!buttonWrapper) return;
+
+    const videoElement = container.querySelector('video');
+    if (!videoElement) return;
+
+    if (videoElement.paused) {
+      videoElement.play();
+      buttonWrapper.style.visibility = 'hidden';
+    } else {
+      videoElement.pause();
+      buttonWrapper.style.visibility = 'visible';
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Reel carousel",
+  "class": "section animation-section",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:sections.multicolumn.settings.title.label"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "paragraph",
+      "content": "NOTE: In Theme editor, you need to save after changing settings for carousel to display correctly."
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 20,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Desktop size",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile size",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Slide border radius",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "slides_to_show_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "label": "Desktop slides"
+    },
+    {
+      "type": "range",
+      "id": "desktop_spacing",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Desktop slide spacing",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "slides_to_show_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 1,
+      "label": "Mobile slides"
+    },
+    {
+      "type": "range",
+      "id": "mobile_spacing",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile slide spacing",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "autoscroll_speed",
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "default": 5,
+      "unit": "sec",
+      "label": "Auto-scroll speed"
+    },
+    {
+      "type": "checkbox",
+      "id": "infinite_looping",
+      "label": "Infinite looping",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoscroll_slides",
+      "label": "Auto-scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow_buttons",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Styling"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "bolded_heading_color",
+      "label": "Bolded heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "arrows_color_scheme",
+      "options": [
+        {
+          "value": "accent-1",
+          "label": "t:sections.all.colors.accent_1.label"
+        },
+        {
+          "value": "accent-2",
+          "label": "t:sections.all.colors.accent_2.label"
+        },
+        {
+          "value": "accent-3",
+          "label": "t:sections.all.colors.accent_3.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.colors.inverse.label"
+        }
+      ],
+      "default": "inverse",
+      "label": "Arrows color scheme"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        {
+          "value": "accent-1",
+          "label": "t:sections.all.colors.accent_1.label"
+        },
+        {
+          "value": "accent-2",
+          "label": "t:sections.all.colors.accent_2.label"
+        },
+        {
+          "value": "accent-3",
+          "label": "t:sections.all.colors.accent_3.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.colors.inverse.label"
+        }
+      ],
+      "default": "accent-1",
+      "label": "Section color scheme"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video_block",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video_src",
+          "label": "Video"
+        },
+        {
+          "type": "image_picker",
+          "id": "video_thumb",
+          "label": "Video thumbnail"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select",
+          "id": "desc_alignment",
+          "label": "Description alignment",
+          "options": [
+            {
+              "value": "",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "header",
+          "content": "Styling"
+        },
+        {
+          "type": "select",
+          "id": "desc_color_scheme",
+          "options": [
+            {
+              "value": "accent-1",
+              "label": "t:sections.all.colors.accent_1.label"
+            },
+            {
+              "value": "accent-2",
+              "label": "t:sections.all.colors.accent_2.label"
+            },
+            {
+              "value": "accent-3",
+              "label": "t:sections.all.colors.accent_3.label"
+            },
+            {
+              "value": "inverse",
+              "label": "t:sections.all.colors.inverse.label"
+            }
+          ],
+          "default": "accent-1",
+          "label": "Description color scheme"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reel carousel",
+      "blocks": [
+        {
+          "type": "video_block"
+        },
+        {
+          "type": "video_block"
+        },
+        {
+          "type": "video_block"
+        },
+        {
+          "type": "video_block"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
