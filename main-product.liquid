@@ -1,31 +1,33 @@
-<div id="MainProduct-{{ section.id }}"
-<div id="MainProduct-{{ section.id }}"
-  class="section-{{ section.id }}--padding gradient color-{{ section.settings.color_scheme }}"
-  data-section-id="{{ section.id }}"
+<product-info
+  id="ProductInfo-{{ section.id }}"
   data-section="{{ section.id }}"
-  data-product-id="{{ product.id }}"
-  data-update-url="true"
-  data-url="{{ product.url }}">
-<div style="
-  background-color: #0057D9;
-  color: white;
-  padding: 8px 20px;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-  letter-spacing: 0.75px;
-  text-transform: uppercase;
-  font-family: 'Inter', 'Helvetica Neue', 'Segoe UI', sans-serif;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-">
-  💙 Duitse formule
-</div>
-  </div>
-
-  {% if section.settings.image_zoom == 'hover' %}
-    data-zoom-on-hover
-  {% endif %}
+  data-url="{{ product.url }}"
 >
+  <div id="MainProduct-{{ section.id }}"
+    class="section-{{ section.id }}--padding gradient color-{{ section.settings.color_scheme }}"
+    data-section-id="{{ section.id }}"
+    data-section="{{ section.id }}"
+    data-product-id="{{ product.id }}"
+    data-update-url="true"
+    data-url="{{ product.url }}"
+    {% if section.settings.image_zoom == 'hover' %}
+      data-zoom-on-hover
+    {% endif %}
+  >
+  <div style="
+    background-color: #0057D9;
+    color: white;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.75px;
+    text-transform: uppercase;
+    font-family: 'Inter', 'Helvetica Neue', 'Segoe UI', sans-serif;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  ">
+    💙 Duitse formule
+  </div>
   {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
   {{ 'component-accordion.css' | asset_url | stylesheet_tag }}
   {{ 'component-price.css' | asset_url | stylesheet_tag }}
@@ -125,38 +127,143 @@
 </div>
                 </div>
               {%- when 'price' -%}
-  <div data-monk-offer-widget></div>
-  <div style="display:flex; align-items:center; gap:10px; margin: 12px 0;">
-  <div style="width:10px; height:10px; border-radius:50%; background:#E24B4A; animation: pulse 1.5s infinite;"></div>
-  <span style="font-size:14px; color: var(--color-text-primary);">Plus que <strong>3</strong> articles en stock — commandez vite !</span>
-</div>
-<style>
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.4); opacity: 0.5; }
-  100% { transform: scale(1); opacity: 1; }
-}
-</style>
-<div id="price-{{ section.id }}" role="status" ...
+                <div style="display:flex; align-items:center; gap:10px; margin: 12px 0;">
+                  <div style="width:10px; height:10px; border-radius:50%; background:#E24B4A; animation: pulse 1.5s infinite;"></div>
+                  <span style="font-size:14px; color: rgb(var(--color-foreground));">Plus que <strong>3</strong> articles en stock — commandez vite !</span>
+                </div>
+                <style>
+                  @keyframes pulse {
+                    0% { transform: scale(1); opacity: 1; }
+                    50% { transform: scale(1.4); opacity: 0.5; }
+                    100% { transform: scale(1); opacity: 1; }
+                  }
+                </style>
                 <div id="price-{{ section.id }}" role="status" {{ block.shopify_attributes }}>
                   {%- render 'price',
                     product: product,
-                  <div style="background: #fffbe6; padding: 10px; border-radius: 6px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
-<div class="review-card" style="background-color: #e9f7fe; padding: 15px; border-radius: 10px; margin-top: 15px; margin-bottom: 10px; max-width: 100%; display: flex; gap: 10px; align-items: flex-start;">
-  <img src="{{ 'avatar-hendrik.jpg' | asset_url }}" alt="Hendrik De Vries" style="width: 50px; height: 50px; border-radius: 50%;">
-  <div>
-    <p style="margin: 0; font-weight: bold;">⭐️⭐️⭐️⭐️⭐️<br>Hendrik De Vries (Breda)</p>
-    <p style="margin: 0; font-size: 14px;">"Ik heb het getest op mijn zwarte BMW en het liet geen sporen achter. Je hoeft alleen de stappen zorgvuldig te volgen en het resultaat is echt schoon. De carrosserie is gladder dan voorheen."</p>
-  </div>
-</div>
-</div>
-              <span style="font-size: 15px; font-weight: 600;">⭐ 4,8/5 op basis van 1.245 tevreden klanten</span>
-</div>
                     use_variant: true,
                     show_badges: true,
                     price_class: 'price--large'
                   -%}
                 </div>
+                {%- assign vd_base = product.selected_or_first_available_variant.price -%}
+                {%- assign vd_tier2 = vd_base | times: 90 | divided_by: 100 -%}
+                {%- assign vd_tier3 = vd_base | times: 80 | divided_by: 100 -%}
+                <div class="vd-widget" id="VolumeDiscount-{{ section.id }}" data-section-id="{{ section.id }}">
+                  <style>
+                    .vd-widget { margin: 16px 0; }
+                    .vd-tier {
+                      display: flex; align-items: center; justify-content: space-between;
+                      padding: 12px 14px; margin-bottom: 8px;
+                      border: 2px solid rgba(var(--color-foreground), 0.15);
+                      border-radius: 8px; cursor: pointer;
+                      transition: border-color 0.15s, box-shadow 0.15s;
+                      background: rgb(var(--color-background));
+                      user-select: none;
+                    }
+                    .vd-tier:hover { border-color: rgba(var(--color-foreground), 0.4); }
+                    .vd-tier.vd-selected {
+                      border-color: rgb(var(--color-foreground));
+                      box-shadow: 0 0 0 1px rgb(var(--color-foreground));
+                    }
+                    .vd-tier-left { display: flex; align-items: center; gap: 10px; }
+                    .vd-radio {
+                      width: 18px; height: 18px; border-radius: 50%;
+                      border: 2px solid rgba(var(--color-foreground), 0.3);
+                      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+                    }
+                    .vd-tier.vd-selected .vd-radio { border-color: rgb(var(--color-foreground)); }
+                    .vd-radio-dot {
+                      width: 8px; height: 8px; border-radius: 50%;
+                      background: rgb(var(--color-foreground)); display: none;
+                    }
+                    .vd-tier.vd-selected .vd-radio-dot { display: block; }
+                    .vd-qty-label { font-weight: 600; font-size: 14px; }
+                    .vd-badge {
+                      display: inline-block; font-size: 10px; font-weight: 700;
+                      padding: 2px 7px; border-radius: 20px;
+                      background: rgb(var(--color-foreground)); color: rgb(var(--color-background));
+                      text-transform: uppercase; letter-spacing: 0.4px;
+                      vertical-align: middle; margin-left: 5px;
+                    }
+                    .vd-badge--popular { background: #e67e22; color: #fff; }
+                    .vd-badge--best { background: #27ae60; color: #fff; }
+                    .vd-unit-price { font-size: 12px; color: rgba(var(--color-foreground), 0.6); margin-top: 2px; }
+                    .vd-tier-right { text-align: right; }
+                    .vd-total-price { font-weight: 700; font-size: 15px; }
+                    .vd-savings { font-size: 11px; color: #27ae60; font-weight: 600; margin-top: 2px; }
+                  </style>
+                  <div class="vd-tier vd-selected" data-qty="1" onclick="vdSelect(this)">
+                    <div class="vd-tier-left">
+                      <div class="vd-radio"><div class="vd-radio-dot"></div></div>
+                      <div>
+                        <div class="vd-qty-label">1 unité</div>
+                        <div class="vd-unit-price">{{ vd_base | money }} / unité</div>
+                      </div>
+                    </div>
+                    <div class="vd-tier-right">
+                      <div class="vd-total-price">{{ vd_base | money }}</div>
+                    </div>
+                  </div>
+                  <div class="vd-tier" data-qty="2" onclick="vdSelect(this)">
+                    <div class="vd-tier-left">
+                      <div class="vd-radio"><div class="vd-radio-dot"></div></div>
+                      <div>
+                        <div class="vd-qty-label">2 unités<span class="vd-badge">Économisez 10%</span></div>
+                        <div class="vd-unit-price">{{ vd_tier2 | money }} / unité</div>
+                      </div>
+                    </div>
+                    <div class="vd-tier-right">
+                      <div class="vd-total-price">{{ vd_tier2 | times: 2 | money }}</div>
+                      <div class="vd-savings">Le plus populaire</div>
+                    </div>
+                  </div>
+                  <div class="vd-tier" data-qty="3" onclick="vdSelect(this)">
+                    <div class="vd-tier-left">
+                      <div class="vd-radio"><div class="vd-radio-dot"></div></div>
+                      <div>
+                        <div class="vd-qty-label">3 unités<span class="vd-badge vd-badge--best">Économisez 20%</span></div>
+                        <div class="vd-unit-price">{{ vd_tier3 | money }} / unité</div>
+                      </div>
+                    </div>
+                    <div class="vd-tier-right">
+                      <div class="vd-total-price">{{ vd_tier3 | times: 3 | money }}</div>
+                      <div class="vd-savings">Meilleure valeur</div>
+                    </div>
+                  </div>
+                </div>
+                <script>
+                  (function () {
+                    function vdSync(sectionId, qty) {
+                      var w = document.getElementById('VolumeDiscount-' + sectionId);
+                      if (!w) return;
+                      w.querySelectorAll('.vd-tier').forEach(function (t) {
+                        t.classList.toggle('vd-selected', parseInt(t.dataset.qty) === qty);
+                      });
+                    }
+                    window.vdSelect = function (el) {
+                      var w = el.closest('.vd-widget');
+                      var sid = w.dataset.sectionId;
+                      vdSync(sid, parseInt(el.dataset.qty, 10));
+                      var input = document.getElementById('Quantity-' + sid);
+                      if (input) {
+                        input.value = el.dataset.qty;
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                      }
+                    };
+                    document.addEventListener('DOMContentLoaded', function () {
+                      document.querySelectorAll('.vd-widget').forEach(function (w) {
+                        var sid = w.dataset.sectionId;
+                        var input = document.getElementById('Quantity-' + sid);
+                        if (input) {
+                          input.addEventListener('change', function () {
+                            vdSync(sid, parseInt(input.value, 10));
+                          });
+                        }
+                      });
+                    });
+                  })();
+                </script>
                 {%- if product.quantity_price_breaks_configured? -%}
                   <div class="volume-pricing-note" id="Volume-Note-{{ section.id }}">
                     <span>{{ 'products.product.volume_pricing.note' | t }}</span>
@@ -507,9 +614,7 @@
 
               {%- when 'variant_picker' -%}
                 {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
-              500  {%- when 'bulk_discount' -%}
-501    <div id="monk-bulk-discount-widget" class="monk-bulk-discount"></div>
-502  {%- when 'buy_buttons' -%}
+              {%- when 'buy_buttons' -%}
                 {%- render 'buy-buttons',
                   block: block,
                   product: product,
